@@ -45,8 +45,7 @@ footer button:hover,.bar button:hover{background:#ffffff1c;color:var(--text)}
 #lines{text-align:center;font:700 6.6vh/1.55 MJ,serif;text-shadow:0 2px 18px #070c1a}
 #lines p{opacity:0;transform:translateY(1.6vh);transition:opacity 1.2s,transform 1.2s}#lines p.in{opacity:1;transform:none}
 #ref{margin-top:2.6vh;font:500 3vh PL;color:var(--text)}
-#word #song{position:absolute;right:2vw;bottom:2vh;width:200px;height:200px;border-radius:12px;overflow:hidden;background:#000}
-#song iframe{width:100%;height:100%;border:0;display:block}
+.snd{position:fixed;right:0;bottom:0;opacity:0;pointer-events:none}
 .bar{display:flex;justify-content:center;gap:.6vw}.bar button{color:var(--text)}
 #all{position:fixed;inset:0;z-index:4;background:linear-gradient(var(--night),#57406e 70%,#cf774d);padding:4vh 3vw 2vh;display:grid;grid-template-rows:auto 1fr auto;gap:2vh}
 #all h2{font:700 4.6vh MJ,serif;text-align:center}
@@ -57,14 +56,14 @@ header{flex-wrap:wrap;gap:1vh 3vw}h1{font-size:6.6vw;width:100%}#motto{font-size
 #grid{grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(7vh,1fr);gap:1vh 2vw;overflow:auto}.c{font-size:6.5vw}.c.on span{font-size:3vw}.c.on b{font-size:3.6vw!important}
 footer{flex-direction:column;gap:.6vh;font-size:3.2vw}footer button,.bar button{font-size:3.4vw;padding:1vh 2.4vw}.bar{flex-wrap:wrap}
 .box{width:92vw;padding:3vh 5vw}.box h2{font-size:6vw}.box input{font-size:6vw}#sug button{font-size:4.4vw}.row button{font-size:4.4vw;padding:1.4vh 4vw}#msg,#hnM{font-size:3.8vw!important}
-#who{font-size:5.4vw}#lines{font-size:5.1vw!important;line-height:1.4}#ref{font-size:4vw;margin-top:1.4vh}#mid{padding-bottom:210px}#word{padding-top:3vh}#word #song{right:calc(50% - 100px);bottom:13vh}
+#who{font-size:5.4vw}#lines{font-size:5.6vw!important;line-height:1.5}#ref{font-size:4vw;margin-top:1.4vh}#word{padding-top:3vh}
 #al{columns:1;font-size:4.4vw}#all h2{font-size:6vw}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head><body>
-<div class="sky"></div>
+<div class="sky"></div><div class="snd" aria-hidden="true"><div id="ytN"></div><div id="ytM"></div></div>
 <main id="board"><header><h1 id="ttl"></h1><div id="motto"></div><nav><a href="?" id="tS">개인 말씀</a><a href="?page=home" id="tH">가정에 주신 말씀</a></nav></header><div id="grid"></div>
 <footer><span id="cnt"></span><span><button id="bNum" hidden>가정 수 정하기</button><button id="bAll">받은 말씀 모두 보기</button><button id="bCsv">기록 내려받기</button><button id="bFull">전체 화면</button><button id="bReset">처음부터 새로</button></span></footer></main>
-<section id="word" hidden><div id="who"></div><div id="mid"><div><div id="lines"></div><p id="ref" style="text-align:center"></p></div></div><div id="song" hidden></div>
+<section id="word" hidden><div id="who"></div><div id="mid"><div><div id="lines"></div><p id="ref" style="text-align:center"></p></div></div>
 <div class="bar"><button id="wBack">번호판으로 (Esc)</button><button id="wAgain">다시 듣기</button><button id="wSong">찬양 듣기</button><button id="wPause">멈춤 (스페이스)</button><button id="wName">이름 고치기</button><button id="wUndo">되돌리기</button></div></section>
 <section id="all" hidden><h2>우리가 함께 받은 말씀</h2><div id="al"></div><div class="bar"><button id="aBack">번호판으로 (Esc)</button></div></section>
 <div class="veil" id="ask" hidden><form class="box"><h2 id="aT"></h2><input id="nm" autocomplete="off" spellcheck="false" aria-label="이름"><div id="sug"></div><div id="msg"></div><div class="row"><button type="button" id="aNo">취소</button><button class="go" id="aGo">말씀 열기</button></div></form></div>
@@ -77,7 +76,7 @@ const $=i=>document.getElementById(i),S=window.설정,HOME=new URLSearchParams(l
 // 가정 수가 말씀 수보다 많으면 말씀이 처음부터 다시 돈다
 const W={has:n=>!!W.get(n),get:n=>HOME?WL[(n-1)%WL.length]:WL.find(w=>w.번호===n)};
 let cards=HOME?S.가정카드수:S.개인카드수;
-let list=[],cur=null,edit=false,pick=null,sel=-1,run=0,yt=null,au=new Audio(),paused=false,mode="";
+let list=[],cur=null,edit=false,pick=null,sel=-1,run=0,au=new Audio(),paused=false;
 $("ttl").textContent=S.제목;document.title=HOME?"가정에 주신 말씀":"개인 말씀";$(HOME?"tH":"tS").className="now";$("motto").textContent=S.표어;
 const at=n=>list.find(r=>r.번호===n);
 const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';
@@ -106,39 +105,48 @@ $("ask").querySelector("form").onsubmit=e=>{e.preventDefault();const v=$("nm").v
 $("aNo").onclick=()=>$("ask").hidden=true;
 // 말씀 화면
 const whose=n=>(HOME&&!/가정$/.test(n)?n=n+" 가정":n)+(/가정$/.test(n)?"에":/님$/.test(n)?"께":/(목사|장로|권사|집사|전도사|성도|사모|선생)$/.test(n)?"님께":" 님께")+" 주신 "+S.해+" 말씀";
-function stop(){run++;au.pause();au.onended=au.onerror=au.ontimeupdate=null;shut();paused=false;mode="";$("wPause").textContent="멈춤 (스페이스)"}
-function show(n,play){stop();cur=n;const w=W.get(n);$("who").textContent=whose(at(n).이름);$("ref").textContent=w.구절+"  ·  "+w.주제;$("lines").replaceChildren(...w.본문.map(t=>{const p=document.createElement("p");p.textContent=t;if(!play)p.className="in";return p}));{const L=w.본문.length,M=Math.max(...w.본문.map(x=>x.length));$("lines").style.fontSize=Math.min(6.6,58/(L*1.55),150/M)+"vh"}$("word").hidden=false;document.activeElement.blur();if(play){const k=run;setTimeout(()=>k===run&&read(),1800)}}
-// 유튜브 창은 하나만 만들어 계속 다시 쓴다 (곡마다 새로 만들면 30곡쯤에서 재생이 막힌다)
-let ytOk=false,H=null;
-const shut=()=>{H=null;if(yt&&ytOk)try{yt.stopVideo()}catch(e){}$("song").hidden=true},
- drop=()=>{H=null;ytOk=false;if(yt)try{yt.destroy()}catch(e){}yt=null;$("song").replaceChildren();$("song").hidden=true};
-// 유튜브 구간 재생: a초~b초. fade 가 있으면 b초부터 그만큼 소리를 줄이며 끝낸다. 못 틀면 fail
-function tube(id,a,b,tick,done,fail,fade=0){const k=run;if(!id||!navigator.onLine||!window.YT||!YT.Player)return fail();
- a=a||0;let over=false,began=false,seen=false,c=0,iv;const fin=(f,bad)=>{if(over||k!==run)return;over=true;clearInterval(iv);clearTimeout(late);mode="";bad?drop():shut();f()};
- $("song").hidden=false;mode="yt";
- const late=setTimeout(()=>!began&&fin(fail,true),10000);
- H={load:()=>{yt.setVolume(100);yt.loadVideoById({videoId:id,startSeconds:a})},error:()=>fin(began?done:fail,true),
-  state:s=>{if(k!==run)return;if(s===1&&!began){if((yt.getVideoData()||{}).video_id!==id)return;began=true;yt.setVolume(100);iv=setInterval(()=>{if(k!==run)return clearInterval(iv);const t=yt.getCurrentTime();
-   if(!seen){if((t<a-2||t>a+5)&&++c<50)return;seen=true} // 바로 앞 곡의 시간이 잠깐 남아 있을 수 있다
-   tick(t);if(b&&fade&&t>b)yt.setVolume(Math.max(0,Math.round(100*(1-(t-b)/fade))));if(b&&t>=b+fade)fin(done)},100)}if(s===0&&began)fin(done)}};
- if(yt){if(ytOk)H.load();return}
- const h=document.createElement("div");$("song").replaceChildren(h);
- yt=new YT.Player(h,{width:200,height:200,playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,disablekb:1},events:{
-  onReady:()=>{ytOk=true;H&&H.load()},onError:()=>H&&H.error(),onStateChange:e=>H&&H.state(e.data)}})}
-// 파일 재생
-function file(src,tick,done,fail){const k=run;let over=false;const fin=f=>{if(over||k!==run)return;over=true;mode="";f()};mode="read";au.src=src;
- au.ontimeupdate=()=>k===run&&au.duration&&tick(au.currentTime/au.duration);au.onended=()=>fin(done);au.onerror=()=>fin(fail);au.play().catch(e=>e.name!=="AbortError"&&fin(fail))}
-function read(){const w=W.get(cur),ps=[...$("lines").children],k=run,len=w.본문.map(s=>s.length);
+function stop(){run++;au.pause();mu.pause();au.onended=au.onerror=au.ontimeupdate=mu.onended=mu.onerror=null;N.stop();M.stop();clearInterval(ramp);talking=paused=playing=false;$("wPause").textContent="멈춤 (스페이스)"}
+function show(n,play){stop();cur=n;const w=W.get(n);$("who").textContent=whose(at(n).이름);$("ref").textContent=w.구절+"  ·  "+w.주제;$("lines").replaceChildren(...w.본문.map(t=>{const p=document.createElement("p");p.textContent=t;if(!play)p.className="in";return p}));{const L=w.본문.length,M=Math.max(...w.본문.map(x=>x.length));$("lines").style.fontSize=Math.min(6.6,58/(L*1.55),150/M)+"vh"}$("word").hidden=false;document.activeElement.blur();if(play){const k=run;playing=true;let go=()=>{if(k===run&&go){go=null;read()}};song(true,()=>go&&setTimeout(()=>go&&go(),200));setTimeout(()=>go&&go(),4000)}}
+// 유튜브 재생기 두 개(N 낭독, M 찬양)를 만들어 두고 계속 다시 쓴다. 화면에는 보이지 않고 소리만 난다
+function Tube(slot){let p=null,ok=false,H=null,iv,late,vol=100;
+ const stop=()=>{H=null;clearInterval(iv);clearTimeout(late);if(p&&ok)try{p.stopVideo()}catch(e){}},
+  drop=()=>{H=null;clearInterval(iv);clearTimeout(late);ok=false;if(p)try{p.destroy()}catch(e){}p=null;$(slot).replaceChildren()};
+ return{stop,vol:v=>{vol=v;if(p&&ok&&H)p.setVolume(Math.round(v))},seek:t=>H&&p.seekTo(t,true),time:()=>p&&ok&&H?p.getCurrentTime():0,
+  pause:x=>{if(H&&p&&ok)x?p.pauseVideo():p.playVideo()},
+  // a초부터 튼다. tick(지금 초)이 true 를 돌려주면 끝. 10초 안에 안 나오면 fail
+  play(id,a,v,tick,done,fail){stop();if(!id||!navigator.onLine||!window.YT||!YT.Player)return fail();
+   const k=run;let over=false,began=false,seen=false,c=0;vol=v;const fin=(f,bad)=>{if(over||k!==run)return;over=true;bad?drop():stop();f()};
+   late=setTimeout(function w(){if(paused)late=setTimeout(w,3000);else if(!began)fin(fail,true)},10000);
+   H={load:()=>{p.setVolume(vol);p.loadVideoById({videoId:id,startSeconds:a})},error:()=>fin(began?done:fail,true),
+    state:s=>{if(k!==run)return;if(s===1&&!began){if((p.getVideoData()||{}).video_id!==id)return;began=true;p.setVolume(vol);iv=setInterval(()=>{const t=p.getCurrentTime();
+     if(!seen){if((t<a-2||t>a+5)&&++c<50)return;seen=true} // 바로 앞 영상의 시간이 잠깐 남아 있을 수 있다
+     if(tick(t))fin(done)},100)}if(s===0&&began)fin(done)}};
+   if(p){if(ok)H.load();return}
+   make()},
+  warm(){if(!p)make()}};
+ function make(){const d=document.createElement("div");$(slot).replaceChildren(d);
+   p=new YT.Player(d,{width:200,height:200,playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,disablekb:1},events:{
+    onReady:()=>{ok=true;H&&H.load()},onError:()=>H&&H.error(),onStateChange:e=>H&&H.state(e.data)}})}}
+const N=Tube("ytN"),M=Tube("ytM"),mu=new Audio(),LOW=S.낭독중음악크기??25,FADE=2;
+let talking=false,playing=false,ramp,mv=100;
+const mvol=v=>{mv=v;M.vol(v);mu.volume=v/100};
+// 낭독: 유튜브 성우 → 안 되면 낭독 폴더의 음성 → 그것도 안 되면 글자만
+function read(){const w=W.get(cur),ps=[...$("lines").children],k=run,len=w.본문.map(s=>s.length);talking=true;
  const reveal=(f,head)=>{const tot=len.reduce((a,b)=>a+b,head);let c=head;ps.forEach((p,i)=>{if(f>=c/tot-.015)p.classList.add("in");c+=len[i]})};
- const next=()=>{ps.forEach(p=>p.classList.add("in"));setTimeout(()=>k===run&&song(),1200)};
- const silent=()=>{ps.forEach((p,i)=>setTimeout(()=>k===run&&p.classList.add("in"),i*1600));setTimeout(()=>k===run&&next(),ps.length*1600+1500)};
- const ai=()=>file("낭독/"+w.낭독파일,f=>reveal(f,w.구절.length+8),next,silent);
- const [id,a,b]=w.낭독||[];tube(id,a,b,t=>reveal((t-a)/(b-a),0),next,ai)}
-function song(){const w=W.get(cur),no=()=>{};const [id,a,b]=w.찬양||[],y=()=>tube(id,a,b,no,no,()=>tube(id,a,b,no,no,no,2),2); // 안 나오면 한 번 더
- w.찬양파일?file("찬양/"+w.찬양파일,no,no,y):y()}
-function pause(){if(mode==="read"){paused?au.play():au.pause()}else if(mode==="yt"&&yt&&yt.pauseVideo){paused?yt.playVideo():yt.pauseVideo()}else return;paused=!paused;$("wPause").textContent=paused?"이어 듣기 (스페이스)":"멈춤 (스페이스)"}
+ const next=()=>{if(k!==run)return;ps.forEach(p=>p.classList.add("in"));talking=false;swell()};
+ const silent=()=>{ps.forEach((p,i)=>setTimeout(()=>k===run&&p.classList.add("in"),i*1600));setTimeout(next,ps.length*1600+1500)};
+ const ai=()=>{let over=false;const fin=f=>{if(over||k!==run)return;over=true;f()};au.src="낭독/"+w.낭독파일;au.ontimeupdate=()=>k===run&&au.duration&&reveal(au.currentTime/au.duration,w.구절.length+8);au.onended=()=>fin(next);au.onerror=()=>fin(silent);au.play().catch(e=>e.name!=="AbortError"&&fin(silent))};
+ const [id,a,b]=w.낭독||[];N.play(id,a,100,t=>{reveal((t-a)/(b-a),0);return t>=b},next,ai)}
+// 찬양: 낭독하는 동안은 작게 깔고(그 부분을 되풀이), 낭독이 끝나면 키워서 끝까지
+function song(under,began){const w=W.get(cur),k=run,[id,a,b]=w.찬양||[],no=()=>{};mvol(under?LOW:100);if(under)talking=true;
+ const y=again=>M.play(id,a,mv,t=>{if(began){began();began=null}if(!b)return false;if(talking){if(t>=b)M.seek(a);return false}if(t>b)M.vol(Math.max(0,mv*(1-(t-b)/FADE)));return t>=b+FADE},no,again?()=>y(false):no);
+ if(!w.찬양파일)return y(true);mu.src="찬양/"+w.찬양파일;mu.loop=!!under;mu.onerror=()=>k===run&&y(true);mu.play().then(()=>began&&began()).catch(no)}
+// 낭독이 끝난 뒤: 남은 찬양이 12초도 안 되면 처음부터 다시 들려준다
+function swell(){const [,a,b]=W.get(cur).찬양||[],k=run;mu.loop=false;const t=M.time();if(b&&t&&b-t<12){mvol(0);M.seek(a)}
+ clearInterval(ramp);ramp=setInterval(()=>{if(k!==run||mv>=100)return clearInterval(ramp);if(!paused)mvol(Math.min(100,mv+5))},100)}
+function pause(){if(!playing)return;paused=!paused;N.pause(paused);M.pause(paused);for(const x of[au,mu])if(x.src&&!x.ended)if(paused){x.was=!x.paused;x.pause()}else if(x.was)x.play();$("wPause").textContent=paused?"이어 듣기 (스페이스)":"멈춤 (스페이스)"}
 function back(){stop();$("word").hidden=true;$("all").hidden=true}
-$("wBack").onclick=$("aBack").onclick=back;$("wAgain").onclick=()=>show(cur,true);$("wSong").onclick=()=>{stop();[...$("lines").children].forEach(p=>p.classList.add("in"));song()};$("wPause").onclick=pause;
+$("wBack").onclick=$("aBack").onclick=back;$("wAgain").onclick=()=>show(cur,true);$("wSong").onclick=()=>{stop();[...$("lines").children].forEach(p=>p.classList.add("in"));playing=true;song()};$("wPause").onclick=pause;
 $("wName").onclick=()=>{ask(cur,true)};
 function sure(t,f){$("cT").textContent=t;$("cf").hidden=false;$("cYes").onclick=()=>{$("cf").hidden=true;f()};$("cNo").onclick=()=>$("cf").hidden=true;$("cNo").focus()}
 $("wUndo").onclick=()=>sure(cur+"번 "+at(cur).이름+(HOME?" 가정":" 님")+" 기록을 지우고 카드를 다시 덮을까요?",()=>{list=list.filter(r=>r.번호!==cur);save();back();draw()});
@@ -155,5 +163,6 @@ $("hn").querySelector("form").onsubmit=e=>{e.preventDefault();const n=+$("hnI").
 (async()=>{let d=null;if(LOCAL)try{d=await(await fetch("/state?p="+P,{cache:"no-store"})).json()}catch(e){}
  if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(d){list=d.list||[];if(HOME&&d.cards)cards=d.cards}list=list.filter(r=>r.번호<=cards&&W.has(r.번호));draw();if(HOME&&!cards)askN()})();
+window.onYouTubeIframeAPIReady=()=>{N.warm();M.warm()};
 const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";document.head.append(t);
 </script></body></html>
