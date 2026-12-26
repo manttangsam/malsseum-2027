@@ -142,7 +142,7 @@ function read(){const w=W.get(cur),ps=[...$("lines").children],k=run,len=w.본�
 // 찬양: 낭독하는 동안은 작게 깔고(그 부분을 되풀이), 낭독이 끝나면 키워서 끝까지
 function song(under,began){const w=W.get(cur),k=run,[id,a,b]=w.찬양||[],no=()=>{};mvol(under?LOW:100);if(under)talking=true;
  const y=again=>M.play(id,a,mv,t=>{if(began){began();began=null}if(!b)return false;if(talking){if(t>=b)M.seek(a);return false}if(t>b)M.vol(Math.max(0,mv*(1-(t-b)/FADE)));return t>=b+FADE},no,again?()=>y(false):no);
- if(!w.찬양파일)return y(true);grab("찬양",w.찬양파일).then(u=>{if(k!==run)return;mu.src=u;mu.loop=talking;if(paused){mu.was=true;return}return mu.play()}).then(()=>{if(k===run&&began){began();began=null}}).catch(e=>k===run&&e.name!=="AbortError"&&y(true))}
+ if(!w.찬양파일)return y(true);grab("찬양",w.찬양파일).then(u=>{if(k!==run)return;mu.src=u;mu.currentTime=w.찬양파일시작||0;mu.loop=talking;if(paused){mu.was=true;return}return mu.play()}).then(()=>{if(k===run&&began){began();began=null}}).catch(e=>k===run&&e.name!=="AbortError"&&y(true))}
 // 낭독이 끝난 뒤: 남은 찬양이 12초도 안 되면 처음부터 다시 들려준다
 function swell(){const [,a,b]=W.get(cur).찬양||[],k=run;mu.loop=false;const t=M.time();if(b&&t&&b-t<12){mvol(0);M.seek(a)}
  clearInterval(ramp);ramp=setInterval(()=>{if(k!==run||mv>=100)return clearInterval(ramp);if(!paused)mvol(Math.min(100,mv+5))},100)}
