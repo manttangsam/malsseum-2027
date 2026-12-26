@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta name="referrer" content="strict-origin-when-cross-origin"><title>말씀받기</title>
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>2027년 말씀받기</title><meta property="og:title" content="2027년 말씀받기"><meta property="og:site_name" content="생명샘교회"><meta property="og:description" content="생명샘교회 송구영신예배"><meta property="og:type" content="website">
 <style>
 @font-face{font-family:MJ;src:url("글꼴/NanumMyeongjo.ttf")}
 @font-face{font-family:MJ;font-weight:700;src:url("글꼴/NanumMyeongjoBold.ttf")}
@@ -77,7 +77,7 @@ const $=i=>document.getElementById(i),S=window.설정,HOME=new URLSearchParams(l
 const W={has:n=>!!W.get(n),get:n=>HOME?WL[(n-1)%WL.length]:WL.find(w=>w.번호===n)};
 let cards=HOME?S.가정카드수:S.개인카드수;
 let list=[],cur=null,edit=false,pick=null,sel=-1,run=0,au=new Audio(),paused=false;
-$("ttl").textContent=S.제목;document.title=HOME?"가정에 주신 말씀":"개인 말씀";$(HOME?"tH":"tS").className="now";$("motto").textContent=S.표어;
+$("ttl").textContent=S.제목;document.title="2027년 말씀받기"+(HOME?" · 가정":"");$(HOME?"tH":"tS").className="now";$("motto").textContent=S.표어;
 const at=n=>list.find(r=>r.번호===n);
 const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';
 const csv=()=>[["번호",HOME?"가정":"이름","주제","구절","말씀","받은 시각"],...[...list].sort((a,b)=>a.번호-b.번호).map(r=>{const w=W.get(r.번호);return[r.번호,r.이름,w.주제,w.구절,w.본문.join(" "),r.시각]})].map(a=>a.map(cell).join(",")).join("\r\n");
