@@ -62,9 +62,9 @@ footer{flex-direction:column;gap:.6vh;font-size:3.2vw}footer button,.bar button{
 </style></head><body>
 <div class="sky"></div><div class="snd" aria-hidden="true"><div id="ytN"></div><div id="ytM"></div></div>
 <main id="board"><header><h1 id="ttl"></h1><div id="motto"></div><nav><a href="?" id="tS">개인 말씀</a><a href="?page=home" id="tH">가정에 주신 말씀</a></nav></header><div id="grid"></div>
-<footer><span id="cnt"></span><span><button id="bNum" hidden>가정 수 정하기</button><button id="bAll">받은 말씀 모두 보기</button><button id="bCsv">기록 내려받기</button><button id="bFull">전체 화면</button><button id="bReset">처음부터 새로</button></span></footer></main>
+<footer><span id="cnt"></span><span><button id="bNum" hidden>가정 수 정하기</button><button id="bAll">받은 말씀 모두 보기</button><button id="bPic">모두 사진으로 저장</button><button id="bCsv">기록 내려받기</button><button id="bFull">전체 화면</button><button id="bReset">처음부터 새로</button></span></footer></main>
 <section id="word" hidden><div id="who"></div><div id="mid"><div><div id="lines"></div><p id="ref" style="text-align:center"></p></div></div>
-<div class="bar"><button id="wBack">번호판으로 (Esc)</button><button id="wAgain">다시 듣기</button><button id="wSong">찬양 듣기</button><button id="wPause">멈춤 (스페이스)</button><button id="wName">이름 고치기</button><button id="wUndo">되돌리기</button></div></section>
+<div class="bar"><button id="wBack">번호판으로 (Esc)</button><button id="wAgain">다시 듣기</button><button id="wSong">찬양 듣기</button><button id="wPause">멈춤 (스페이스)</button><button id="wPic">사진으로 저장</button><button id="wName">이름 고치기</button><button id="wUndo">되돌리기</button></div></section>
 <section id="all" hidden><h2>우리가 함께 받은 말씀</h2><div id="al"></div><div class="bar"><button id="aBack">번호판으로 (Esc)</button></div></section>
 <div class="veil" id="ask" hidden><form class="box"><h2 id="aT"></h2><input id="nm" autocomplete="off" spellcheck="false" aria-label="이름"><div id="sug"></div><div id="msg"></div><div class="row"><button type="button" id="aNo">취소</button><button class="go" id="aGo">말씀 열기</button></div></form></div>
 <div class="veil" id="hn" hidden><form class="box"><h2>몇 가정이 함께하시나요?</h2><input id="hnI" type="number" min="1" max="100" aria-label="가정 수"><div id="hnM" style="min-height:3.4vh;margin:1.5vh 0;color:var(--lamp);font-size:2.2vh"></div><div class="row"><button type="button" id="hnNo">취소</button><button class="go">카드 깔기</button></div></form></div>
@@ -154,6 +154,32 @@ $("bReset").onclick=()=>sure("모든 카드를 덮고 처음부터 시작할까�
 $("bFull").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $("bCsv").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv()],{type:"text/csv"}));a.download="받은말씀_2027_"+(HOME?"가정":"개인")+".csv";a.click()};
 $("bAll").onclick=()=>{$("al").replaceChildren(...[...list].sort((a,b)=>a.번호-b.번호).map(r=>{const p=document.createElement("p"),b=document.createElement("b"),s=document.createElement("span");b.textContent=r.이름;s.textContent=W.get(r.번호).구절;p.append(b,s);return p}));$("all").hidden=false};
+// 사진: 메뉴 없이 말씀만 4×6 인치(300dpi) 그림으로 새로 그린다. 여백 없는 인쇄에서 가장자리가 잘려도 글자는 남게 안쪽에 둔다
+const PW=1800,PH=1200;
+async function photo(r){const w=W.get(r.번호),who=whose(r.이름),L=w.본문,c=document.createElement("canvas"),g=c.getContext("2d");c.width=PW;c.height=PH;
+ await Promise.all([document.fonts.load("700 60px MJ",who+L.join("")),document.fonts.load("500 40px PL",w.구절+w.주제)]);
+ g.fillStyle="#0a1124";g.fillRect(0,0,PW,PH);const q=g.createRadialGradient(PW/2,PH*1.04,0,PW/2,PH*1.04,PW*1.343);
+ for(const[a,b]of[[0,"#d98a45"],[.2,"#a04f3e"],[.42,"#4a3664"],[.62,"rgba(23,35,70,0)"]])q.addColorStop(a,b);g.fillStyle=q;g.fillRect(0,0,PW,PH);
+ g.textAlign="center";g.textBaseline="middle";const MAX=PW-260;
+ const fit=(t,s,f)=>{g.font=f(s);const m=Math.max(...t.map(x=>g.measureText(x).width));return m>MAX?s*MAX/m:s},mj=s=>"700 "+s+"px MJ",pl=s=>"500 "+s+"px PL";
+ g.font=mj(fit([who],62,mj));g.fillStyle="#ffd58a";g.fillText(who,PW/2,165);
+ const s=Math.min(96,fit(L,96,mj),700/(L.length*1.55)),h=s*1.55,ref=46,gap=34,top=(250+PH-90)/2-(L.length*h+gap+ref)/2;
+ g.font=mj(s);g.fillStyle="#f3ecdd";g.shadowColor="#070c1a";g.shadowBlur=18;g.shadowOffsetY=2;L.forEach((t,i)=>g.fillText(t,PW/2,top+h*(i+.5)));
+ g.font=pl(ref);g.fillText(w.구절+"  ·  "+w.주제,PW/2,top+L.length*h+gap+ref/2);
+ const b=new Uint8Array(await(await new Promise(f=>c.toBlob(f,"image/jpeg",.96))).arrayBuffer());
+ if(b[6]===74&&b[7]===70){b[13]=1;b[14]=b[16]=1;b[15]=b[17]=44} // 300dpi 로 적어 두면 「실제 크기」 인쇄가 6×4 인치가 된다
+ return new Blob([b],{type:"image/jpeg"})}
+// 노트북에서는 「사진」 폴더에, 공유 링크에서는 내려받기로 저장한다
+async function keep(r,dir){const b=await photo(r),name=String(r.번호).padStart(2,"0")+"_"+r.이름.replace(/[\\/:*?"<>|]/g," ").trim()+".jpg";
+ if(LOCAL)try{const x=await fetch("/photo?d="+encodeURIComponent(dir)+"&f="+encodeURIComponent(name),{method:"POST",body:b});if(x.ok)return true}catch(e){}
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="2027말씀_"+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);await new Promise(f=>setTimeout(f,400));return false}
+const KIND=HOME?"가정":"개인",say=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=o,4000)};
+$("wPic").onclick=async()=>{const b=$("wPic");try{say(b,await keep(at(cur),KIND+"_한장씩")?"「사진」 폴더에 저장했습니다":"내려받았습니다")}catch(e){say(b,"저장하지 못했습니다")}};
+$("bPic").onclick=async()=>{const b=$("bPic"),all=[...list].sort((a,b)=>a.번호-b.번호);if(!all.length){$("cnt").textContent="아직 받은 말씀이 없습니다.";return}
+ const z=x=>String(x).padStart(2,"0"),d=new Date(),dir=KIND+"_"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());b.disabled=true;let i=0,ok=true;
+ try{for(const r of all){$("cnt").textContent="사진 만드는 중… "+(++i)+" / "+all.length;ok=await keep(r,dir)&&ok}
+  $("cnt").textContent="사진 "+all.length+"장을 "+(ok?"「사진」 폴더 안 "+dir+" 에 저장했습니다.":"내려받았습니다.");if(ok)fetch("/open?d="+encodeURIComponent(dir),{method:"POST"}).catch(()=>{})}
+ catch(e){$("cnt").textContent="⚠ 사진을 "+(i-1)+"장까지만 저장했습니다. 다시 눌러 주세요."}b.disabled=false};
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("cf").hidden)$("cf").hidden=true;else if(!$("hn").hidden)$("hn").hidden=true;else if(!$("ask").hidden)$("ask").hidden=true;else back()}
  else if(e.key===" "&&!$("word").hidden&&$("ask").hidden&&$("cf").hidden){e.preventDefault();pause()}});
 function askN(){$("hnI").value=cards||"";$("hnM").textContent="말씀은 "+WL.length+"개 준비돼 있습니다.";$("hn").hidden=false;$("hnI").focus()}
