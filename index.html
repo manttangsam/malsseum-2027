@@ -69,9 +69,9 @@ footer{flex-direction:column;gap:.6vh;font-size:3.2vw}footer button,.bar button{
 <div class="veil" id="ask" hidden><form class="box"><h2 id="aT"></h2><input id="nm" autocomplete="off" spellcheck="false" aria-label="이름"><div id="sug"></div><div id="msg"></div><div class="row"><button type="button" id="aNo">취소</button><button class="go" id="aGo">말씀 열기</button></div></form></div>
 <div class="veil" id="hn" hidden><form class="box"><h2>몇 가정이 함께하시나요?</h2><input id="hnI" type="number" min="1" max="100" aria-label="가정 수"><div id="hnM" style="min-height:3.4vh;margin:1.5vh 0;color:var(--lamp);font-size:2.2vh"></div><div class="row"><button type="button" id="hnNo">취소</button><button class="go">카드 깔기</button></div></form></div>
 <div class="veil" id="cf" hidden style="z-index:6"><div class="box"><h2 id="cT"></h2><div class="row"><button id="cNo">아니요</button><button class="go" id="cYes">예</button></div></div></div>
-<script src="말씀목록.js"></script><script src="명단.js" onerror="window.명단=[]"></script>
+<script src="말씀목록.js"></script><script src="명단.js" onerror="window.명단=[]"></script><script src="결과.js" onerror="window.결과=null"></script>
 <script>
-const $=i=>document.getElementById(i),S=window.설정,HOME=new URLSearchParams(location.search).get("page")==="home",LOCAL=location.hostname==="localhost",P=HOME?"home":"solo",KEY="malsseum2027_"+P,
+const $=i=>document.getElementById(i),S=window.설정,HOME=new URLSearchParams(location.search).get("page")==="home",LOCAL=location.hostname==="localhost",LOCK=!LOCAL&&!!window.결과,P=HOME?"home":"solo",KEY="malsseum2027_"+P,
  WL=HOME?window.가정말씀:window.개인말씀;
 // 가정 수가 말씀 수보다 많으면 말씀이 처음부터 다시 돈다
 const W={has:n=>!!W.get(n),get:n=>HOME?WL[(n-1)%WL.length]:WL.find(w=>w.번호===n)};
@@ -81,14 +81,14 @@ $("ttl").textContent=S.제목;document.title="2027년 말씀받기"+(HOME?" · �
 const at=n=>list.find(r=>r.번호===n);
 const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';
 const csv=()=>[["번호",HOME?"가정":"이름","주제","구절","말씀","받은 시각"],...[...list].sort((a,b)=>a.번호-b.번호).map(r=>{const w=W.get(r.번호);return[r.번호,r.이름,w.주제,w.구절,w.본문.join(" "),r.시각]})].map(a=>a.map(cell).join(",")).join("\r\n");
-function save(reset){localStorage.setItem(KEY,JSON.stringify({list,cards}));count();if(!LOCAL)return;
+function save(reset){if(LOCK)return;localStorage.setItem(KEY,JSON.stringify({list,cards}));count();if(!LOCAL)return;
  fetch("/save?p="+P,{method:"POST",body:JSON.stringify({list,cards,csv:csv(),reset:!!reset})}).then(r=>{if(!r.ok)throw 0}).catch(()=>{$("cnt").textContent="⚠ 파일 저장이 안 됩니다. 검은 창이 닫혔는지 확인해 주세요."})}
 function count(){$("cnt").textContent=list.length+(HOME?"가정이":"명이")+" 말씀을 받았습니다"}
 function cols(n){const c=Math.ceil(Math.sqrt(n*1.6));return[c,c+1,c-1].filter(x=>x>0).sort((a,b)=>(a-n%a)%a-(b-n%b)%b)[0]}
 function draw(){const g=$("grid");g.replaceChildren();g.style.setProperty("--cols",cols(cards||1));for(let n=1;n<=cards;n++){const b=document.createElement("button"),r=at(n);b.className="c"+(r?" on":W.has(n)?"":" off");
  if(r){const s=document.createElement("span"),t=document.createElement("b");s.textContent=n;t.textContent=r.이름;if(r.이름.length>5)t.style.fontSize=18/r.이름.length+"vh";b.append(s,t)}else b.textContent=n;
- b.onclick=()=>r?show(n,false):W.has(n)?ask(n):note(n);g.append(b)}document.documentElement.style.setProperty("--d",Math.min(1,list.length/(cards||1)));count()}
-function note(n){$("cnt").textContent=n+"번은 아직 말씀이 없습니다."}
+ b.onclick=()=>r?show(n,LOCK):LOCK?note(n):W.has(n)?ask(n):note(n);g.append(b)}document.documentElement.style.setProperty("--d",Math.min(1,list.length/(cards||1)));count()}
+function note(n){$("cnt").textContent=n+(LOCK?"번은 받으신 분이 없습니다.":"번은 아직 말씀이 없습니다.")}
 // 이름 입력
 const CH="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",cho=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CH[k/588|0]:c}).join("");
 function ask(n,e){const w=W.get(n);if(w.찬양파일)grab("찬양",w.찬양파일).catch(()=>{});pick=n;edit=!!e;$("aT").textContent=e?n+"번 이름 고치기":n+"번, "+(HOME?"어느 가정이신가요?":"어느 분이신가요?");$("aGo").textContent=e?"고치기":"말씀 열기";$("nm").value=e?at(n).이름:"";$("msg").textContent="";$("ask").hidden=false;$("nm").focus();sug()}
@@ -188,7 +188,7 @@ function askN(){$("hnI").value=cards||"";$("hnM").textContent="말씀은 "+WL.le
 $("bNum").hidden=!HOME;$("bNum").onclick=askN;$("hnNo").onclick=()=>$("hn").hidden=true;
 $("hnI").oninput=()=>{const n=+$("hnI").value;$("hnM").textContent=n>WL.length?"말씀이 "+WL.length+"개라 "+(n-WL.length)+"가정은 같은 말씀을 받게 됩니다.":"말씀은 "+WL.length+"개 준비돼 있습니다."};
 $("hn").querySelector("form").onsubmit=e=>{e.preventDefault();const n=+$("hnI").value,top=Math.max(0,...list.map(r=>r.번호));if(!(n>=1&&n<=100))return;if(n<top){$("hnM").textContent=top+"번이 이미 열려 있어 그보다 줄일 수 없습니다.";return}cards=n;$("hn").hidden=true;save();draw()};
-(async()=>{let d=null;if(LOCAL)try{d=await(await fetch("/state?p="+P,{cache:"no-store"})).json()}catch(e){}
+(async()=>{let d=null;if(LOCK){["bNum","bPic","bCsv","bReset","wPic","wName","wUndo"].forEach(i=>$(i).hidden=true);d=window.결과[P]}if(LOCAL)try{d=await(await fetch("/state?p="+P,{cache:"no-store"})).json()}catch(e){}
  if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(d){list=d.list||[];if(HOME&&d.cards)cards=d.cards}list=list.filter(r=>r.번호<=cards&&W.has(r.번호));draw();if(HOME&&!cards)askN()})();
 window.onYouTubeIframeAPIReady=()=>{N.warm();M.warm()};
