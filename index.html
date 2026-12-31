@@ -53,7 +53,7 @@ footer button:hover,.bar button:hover{background:#ffffff1c;color:var(--text)}
 /* 휴대폰 세로 */
 @media(orientation:portrait) and (max-width:700px){
 header{flex-wrap:wrap;gap:1vh 3vw}h1{font-size:6.6vw;width:100%}#motto{font-size:3.6vw;margin:0}nav a{font-size:4vw;padding:1vh 3vw}
-#grid{grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(7vh,1fr);gap:1vh 2vw;overflow:auto}.c{font-size:6.5vw}.c.on span{font-size:3vw}.c.on b{font-size:3.6vw!important}
+#grid{grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(7vh,1fr);gap:1vh 2vw;overflow:auto}.c{font-size:6.5vw}.c.on span{font-size:3vw}.c.on b{font-size:3.6vw!important;white-space:normal;text-align:center;line-height:1.15!important;text-wrap:balance}.home #grid{grid-template-columns:repeat(3,1fr)}.home .c{font-size:8vw}.home .c.on span{font-size:3.8vw}.home .c.on b{font-size:4.8vw!important}
 footer{flex-direction:column;gap:.6vh;font-size:3.2vw}footer button,.bar button{font-size:3.4vw;padding:1vh 2.4vw}.bar{flex-wrap:wrap}
 .box{width:92vw;padding:3vh 5vw}.box h2{font-size:6vw}.box input{font-size:6vw}#sug button{font-size:4.4vw}.row button{font-size:4.4vw;padding:1.4vh 4vw}#msg,#hnM{font-size:3.8vw!important}
 #who{font-size:5.4vw}#lines{font-size:5.6vw!important;line-height:1.5}#ref{font-size:4vw;margin-top:1.4vh}#word{padding-top:3vh}
@@ -77,7 +77,7 @@ const $=i=>document.getElementById(i),S=window.설정,HOME=new URLSearchParams(l
 const W={has:n=>!!W.get(n),get:n=>HOME?WL[(n-1)%WL.length]:WL.find(w=>w.번호===n)};
 let cards=HOME?S.가정카드수:S.개인카드수;
 let list=[],cur=null,edit=false,pick=null,sel=-1,run=0,au=new Audio(),paused=false;
-$("ttl").textContent=S.제목;document.title="2027년 말씀받기"+(HOME?" · 가정":"");$(HOME?"tH":"tS").className="now";$("motto").textContent=S.표어;
+$("ttl").textContent=S.제목;document.body.classList.toggle("home",HOME);document.title="2027년 말씀받기"+(HOME?" · 가정":"");$(HOME?"tH":"tS").className="now";$("motto").textContent=S.표어;
 const at=n=>list.find(r=>r.번호===n);
 const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';
 const csv=()=>[["번호",HOME?"가정":"이름","주제","구절","말씀","받은 시각"],...[...list].sort((a,b)=>a.번호-b.번호).map(r=>{const w=W.get(r.번호);return[r.번호,r.이름,w.주제,w.구절,w.본문.join(" "),r.시각]})].map(a=>a.map(cell).join(",")).join("\r\n");
