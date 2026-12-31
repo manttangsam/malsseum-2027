@@ -69,7 +69,7 @@ footer{flex-direction:column;gap:.6vh;font-size:3.2vw}footer button,.bar button{
 <div class="veil" id="ask" hidden><form class="box"><h2 id="aT"></h2><input id="nm" autocomplete="off" spellcheck="false" aria-label="이름"><div id="sug"></div><div id="msg"></div><div class="row"><button type="button" id="aNo">취소</button><button class="go" id="aGo">말씀 열기</button></div></form></div>
 <div class="veil" id="hn" hidden><form class="box"><h2>몇 가정이 함께하시나요?</h2><input id="hnI" type="number" min="1" max="100" aria-label="가정 수"><div id="hnM" style="min-height:3.4vh;margin:1.5vh 0;color:var(--lamp);font-size:2.2vh"></div><div class="row"><button type="button" id="hnNo">취소</button><button class="go">카드 깔기</button></div></form></div>
 <div class="veil" id="cf" hidden style="z-index:6"><div class="box"><h2 id="cT"></h2><div class="row"><button id="cNo">아니요</button><button class="go" id="cYes">예</button></div></div></div>
-<script src="말씀목록.js"></script><script src="명단.js" onerror="window.명단=[]"></script><script src="결과.js" onerror="window.결과=null"></script>
+<script src="말씀목록.js"></script><script src="명단.js" onerror="window.명단=[]"></script><script src="결과.js?2" onerror="window.결과=null"></script>
 <script>
 const $=i=>document.getElementById(i),S=window.설정,HOME=new URLSearchParams(location.search).get("page")==="home",LOCAL=location.hostname==="localhost",LOCK=!LOCAL&&!!window.결과,P=HOME?"home":"solo",KEY="malsseum2027_"+P,
  WL=HOME?window.가정말씀:window.개인말씀;
